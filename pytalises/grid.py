@@ -15,6 +15,9 @@ class Grid:
         Number of points per external dimension (1D-3D).
     extent:
         Spatial bounds per external dimension as ``(min, max)`` tuples.
+        For an axis with ``n > 1`` points, the FFT grid samples the half-open
+        interval ``[min, max)`` with spacing ``(max - min) / n``.
+        A singleton axis stays at ``min``.
     """
 
     shape: tuple[int, ...]

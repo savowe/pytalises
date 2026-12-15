@@ -84,14 +84,16 @@ class Wavefunction:
             r_min = spatial_ext_tuple[0]
             r_max = spatial_ext_tuple[1]
             n = self.number_of_grid_points[i]
-            r_axis = self._backend.linspace(r_min, r_max, num=n)
+            drange = r_max - r_min
+            # The FFT uses one period with n samples spaced by drange / n.
+            r_stop = r_max - drange / n if n > 1 else r_min
+            r_axis = self._backend.linspace(r_min, r_stop, num=n)
             r.append(r_axis)
             if self.axes[i] == 0:
                 Delta_r.append(np.nan)
                 delta_k.append(np.nan)
                 k.append(0.0)
             else:
-                drange = r_max - r_min
                 Delta_r.append(drange)
                 delta_k.append(2 * np.pi / drange)
                 k.append(self._backend.fftfreq(n) * 2 * np.pi * n / drange)
