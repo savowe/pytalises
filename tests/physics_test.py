@@ -113,3 +113,32 @@ def test_two_dimensional_harmonic_oscillator():
                 np.array([x0 * np.cos(omega_x * psi.t), y0 * np.cos(omega_y * psi.t)]),
                 decimal=1,
             )
+
+
+def test_periodic_plane_wave_free_propagation():
+    """A single Fourier mode acquires only its analytic phase."""
+    n = 16
+    start = -0.75
+    length = 2 * np.pi
+    dt = 0.7
+    psi = pt.Wavefunction(
+        "exp(1j*x)", g1(n, start, start + length), backend="numpy"
+    )
+    x = start + np.arange(n) * (length / n)
+    psi.freely_propagate(steps=1, dt=dt)
+    np.testing.assert_allclose(
+        psi.amp[:, 0], np.exp(1j * (x - dt / 2)), rtol=0, atol=1e-12
+    )
+    np.testing.assert_allclose(psi.r[0], x, rtol=0, atol=1e-14)
+
+
+def test_coherent_state_oscillator_on_coarse_grid():
+    """The center of a coherent state follows the analytic trajectory."""
+    psi = pt.Wavefunction(
+        "exp(-(x-1.5)**2/2)",
+        g1(64, -12, 12),
+        normalize_const=1.0,
+        backend="numpy",
+    )
+    psi.propagate(potential=pt.DiagonalPotential("x**2/2"), steps=400, dt=0.005)
+    np.testing.assert_allclose(psi.exp_pos(0), 1.5 * np.cos(2), rtol=0, atol=1e-5)

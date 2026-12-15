@@ -14,6 +14,17 @@ Quick mapping
 - ``delta_t`` -> ``dt``
 - ``num_of_threads`` / ``FFTWflags`` -> :class:`pytalises.PropagationOptions`
 
+Spatial sampling
+----------------
+
+The periodic FFT grid includes the lower bound but not the upper bound.
+For an axis with ``n > 1`` samples over ``(lo, hi)``, the spacing is
+``(hi - lo) / n``, rather than the previous ``(hi - lo) / (n - 1)``.
+Use the coordinates in ``psi.r`` for externally sampled arrays, or use
+``numpy.linspace(lo, hi, n, endpoint=False)`` for an active NumPy axis.
+The shape and extent arguments are unchanged, but results can differ
+because the sample coordinates change.
+
 Example (before)
 ----------------
 
